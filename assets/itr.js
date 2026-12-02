@@ -27,7 +27,7 @@
     var opts = Object.keys(store).sort(function (a, b) { return store[b].at - store[a].at; }).map(function (k) { var x = store[k]; return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + esc((x.name || T('ix.noname')) + ' ' + yl(x.year)) + '</option>'; }).join('');
     root.innerHTML = '<div class="cm-bar"><label class="cm-pick"><span>' + esc(T('ix.file')) + '</span> <select id="ix-file">' + opts + '</select></label>' +
       '<button type="button" class="btn sm" data-ix="new">' + esc(T('ix.new')) + '</button><button type="button" class="btn sm" data-ix="del">' + esc(T('ix.del')) + '</button>' +
-      '<button type="button" class="btn sm" data-ix="bk">' + esc(T('ix.backup')) + '</button><label class="btn sm cm-file">' + esc(T('ix.restore')) + '<input type="file" accept=".json,application/json" id="ix-open" hidden></label></div>' +
+      '<button type="button" class="btn sm" data-ix="bk">' + esc(T('ix.backup')) + '</button><label class="btn sm cm-file">' + esc(T('ix.restore')) + '<input type="file" accept=".nsbiz,.json,application/json" id="ix-open" hidden></label></div>' +
       '<div class="cm-tabs" role="tablist">' + TABS.map(function (k, i) { return '<button type="button" role="tab" class="btn sm' + (k === tab ? ' primary' : '') + '" aria-selected="' + (k === tab) + '" data-tab="' + k + '">' + (i + 1) + '. ' + esc(T('ix.t.' + k)) + '</button>'; }).join('') + '</div><div id="ix-body"></div>';
     body();
   }
@@ -130,7 +130,7 @@
     var a = b.getAttribute('data-ix'), x = f();
     if (a === 'new') { var z = fresh(); store[z.id] = z; cur = z.id; tab = 'client'; save(); shell(); }
     else if (a === 'del') { if (!confirm(T('ix.delask'))) return; delete store[cur]; cur = Object.keys(store)[0]; if (!cur) { var w = fresh(); store[w.id] = w; cur = w.id; } save(); shell(); }
-    else if (a === 'bk') dl(new Blob([JSON.stringify({ kind: 'ns-itr', v: 1, at: new Date().toISOString(), files: Object.keys(store).map(function (k) { return store[k]; }) }, null, 1)], { type: 'application/json' }), 'client-tax-files-' + new Date().toISOString().slice(0, 10) + '.json');
+    else if (a === 'bk') dl(new Blob([JSON.stringify({ kind: 'ns-itr', v: 1, at: new Date().toISOString(), files: Object.keys(store).map(function (k) { return store[k]; }) }, null, 1)], { type: 'application/json' }), 'client-tax-files-' + new Date().toISOString().slice(0, 10) + '.nsbiz');
     else if (a === 'addp') { x.adv.paid.push({ date: '', amt: '', ch: '' }); save(); body(); }
     else if (a === 'delp') { x.adv.paid.splice(+b.getAttribute('data-i'), 1); save(); body(); }
     else if (a === 'print') window.print();
