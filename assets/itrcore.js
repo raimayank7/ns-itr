@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
   function n(v) { var x = parseFloat(String(v == null ? '' : v).replace(/[,₹\s]/g, '').replace(/^\((.*)\)$/, '-$1')); return isFinite(x) ? x : 0; }
-  function r2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }
+  function r2(x) { return Math.round((+x + Number.EPSILON) * 100) / 100; }
   function split(line, d) {
     if (d !== ',') return line.split(d);
     var out = [], cur = '', q = false;

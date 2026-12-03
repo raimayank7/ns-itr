@@ -16,13 +16,16 @@
   function fresh() { return { id: uid(), at: Date.now(), name: '', pan: '', year: thisY, phone: '', notes: '', A: '', B: '', mA: null, mB: null, tol: '1', adv: { tax: '', presumptive: false, paid: [] }, int: { assessed: '', upto: '', due: '', filed: '', tax423: '' }, docs: {} }; }
   function f() { return store[cur]; }
   var saveT;
-  function save() { if (f()) f().at = Date.now(); clearTimeout(saveT); saveT = setTimeout(function () { try { localStorage.setItem('ns-itr-cur', cur); } catch (e) {} NSStore.meta('itr-files', store).catch(function () {}); }, 400); }
+  function save() { if (f()) f().at = Date.now(); clearTimeout(saveT); saveT = setTimeout(function () { try { localStorage.setItem('ns-itr-cur', cur); } catch (e) {} var keep = {}; Object.keys(store).forEach(function (k) { if (!blankFile(store[k])) keep[k] = store[k]; }); NSStore.meta('itr-files', keep).catch(function () {}); }, 400); }
+  /* audit 3 Dec: an untouched new client is not written to the data home (opening the page no longer leaves an empty file) */
+  function blankFile(x) { return !x || !(x.name || x.pan || x.A || x.B || x.phone || x.notes || (x.adv && (x.adv.tax || (x.adv.paid || []).length)) || (x.int && (x.int.assessed || x.int.due))); }
   var TABS = ['client', 'match', 'adv', 'int', 'docs'];
   var DOCS = [['all', ['pan', 'aadhaar', 'bank', 'ais', 'lastitr']], ['sal', ['f130', 'payslips', 'rent', 'lta']], ['hp', ['rentrec', 'homeloan', 'munitax']], ['cg', ['brokercg', 'mfcg', 'saledeed', 'costproof']],
     ['bus', ['books', 'gstr', 'bankall', 'loans', 'fa']], ['ded', ['lic', 'ppf', 'elss', 'mediclaim', 'donation', 'nps', 'edu']], ['oth', ['fd', 'div', 'foreign', 'crypto']]];
 
-  function inp(path, v, attrs) { return '<input data-p="' + path + '" value="' + esc(v == null ? '' : v) + '"' + (attrs == null ? ' inputmode="decimal"' : attrs) + '>'; }
-  function fld(lab, path, v, wide, attrs) { return '<div class="f' + (wide ? ' wide' : '') + '"><label>' + esc(lab) + '</label>' + inp(path, v, attrs) + '</div>'; }
+  function fid(path) { return 'f-' + String(path).replace(/[^A-Za-z0-9]+/g, '-'); }
+  function inp(path, v, attrs) { return '<input id="' + fid(path) + '" data-p="' + path + '" value="' + esc(v == null ? '' : v) + '"' + (attrs == null ? ' inputmode="decimal"' : attrs) + '>'; }
+  function fld(lab, path, v, wide, attrs) { return '<div class="f' + (wide ? ' wide' : '') + '"><label for="' + fid(path) + '">' + esc(lab) + '</label>' + inp(path, v, attrs) + '</div>'; }
   function shell() {
     var opts = Object.keys(store).sort(function (a, b) { return store[b].at - store[a].at; }).map(function (k) { var x = store[k]; return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + esc((x.name || T('ix.noname')) + ' ' + yl(x.year)) + '</option>'; }).join('');
     root.innerHTML = '<div class="cm-bar"><label class="cm-pick"><span>' + esc(T('ix.file')) + '</span> <select id="ix-file">' + opts + '</select></label>' +
